@@ -1,0 +1,234 @@
+// midway-dressing.js — the carnival set dressing that fills the mid-table:
+// string-light swags draped across the middle, pennant strings flanking the
+// coaster hump, a popcorn cart and a candy cart against the walls, and
+// sawdust the crowd has walked on. One job: make the middle of the table as
+// dense as the edges. Painted behind the ramps and targets, so nothing here
+// ever covers a target, a lane or a label. Every light is warm gold/amber —
+// the one palette. The crowd lives in foreground.js, in front of the lowest
+// playfield elements; the carts sit clear of the coaster ramp so no sign
+// ever reads clipped.
+import { WARM_LIGHTS } from './palette.js';
+
+const LIGHT_COLORS = WARM_LIGHTS;
+
+// A swag of midway string lights: a sagging wire with coloured bulbs.
+// `jackpotLit` turns the bulbs gold and doubles their glow — the lights
+// change with the game, so cover and multiball read differently.
+function drawSwag(ctx, x0, y0, x1, y1, sag, t, jackpotLit) {
+  ctx.save();
+  ctx.strokeStyle = '#2e1a08';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.quadraticCurveTo((x0 + x1) / 2, Math.max(y0, y1) + sag, x1, y1);
+  ctx.stroke();
+  const bulbs = 9;
+  for (let i = 0; i < bulbs; i++) {
+    const u = i / (bulbs - 1);
+    const bx = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * ((x0 + x1) / 2) + u * u * x1;
+    const by = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * (Math.max(y0, y1) + sag) + u * u * y1;
+    const c = jackpotLit ? '#ffd166' : LIGHT_COLORS[i % LIGHT_COLORS.length];
+    ctx.save();
+    ctx.globalAlpha = 0.7 + 0.3 * Math.sin(t * 3 + i * 1.7);
+    ctx.fillStyle = c;
+    ctx.shadowColor = c;
+    ctx.shadowBlur = jackpotLit ? 16 : 8;
+    ctx.beginPath();
+    ctx.arc(bx, by + 6, jackpotLit ? 5 : 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// A popcorn cart tucked against the wall: striped awning, striped body,
+// popcorn spilling over the rim, and a sign.
+function drawPopcornCart(ctx, x, y) {
+  ctx.save();
+  const w = 86;
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#e63946' : '#fff3d6';
+    ctx.fillRect(x + i * (w / 5), y + 22, w / 5, 34);
+  }
+  ctx.strokeStyle = '#3a1c07';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, y + 22, w, 34);
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#e63946' : '#fff3d6';
+    ctx.fillRect(x - 4 + i * ((w + 8) / 5), y, (w + 8) / 5, 16);
+  }
+  ctx.strokeRect(x - 4, y, w + 8, 16);
+  // Popcorn mounds over the rim.
+  ctx.fillStyle = '#fff3d6';
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath();
+    ctx.arc(x + 10 + i * 17, y + 20, 7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#3a1c07';
+  ctx.beginPath();
+  ctx.arc(x + 14, y + 62, 6, 0, Math.PI * 2);
+  ctx.arc(x + w - 14, y + 62, 6, 0, Math.PI * 2);
+  ctx.fill();
+  // Sign band: dark maroon across the body so the name reads on the stripes.
+  ctx.fillStyle = '#6d1a2d';
+  ctx.fillRect(x, y + 34, w, 18);
+  ctx.fillStyle = '#fff3d6';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('POPCORN', x + w / 2, y + 47);
+  ctx.restore();
+}
+
+// A candy-floss cart: warm amber and cream, pink floss puffs on sticks.
+function drawCandyCart(ctx, x, y) {
+  ctx.save();
+  const w = 86;
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#ff9f1c' : '#fff3d6';
+    ctx.fillRect(x + i * (w / 5), y + 22, w / 5, 34);
+  }
+  ctx.strokeStyle = '#3a1c07';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, y + 22, w, 34);
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#ff9f1c' : '#fff3d6';
+    ctx.fillRect(x - 4 + i * ((w + 8) / 5), y, (w + 8) / 5, 16);
+  }
+  ctx.strokeRect(x - 4, y, w + 8, 16);
+  // Pink floss puffs on sticks above the rim.
+  for (let i = 0; i < 3; i++) {
+    const px = x + 16 + i * 27;
+    ctx.strokeStyle = '#7a4a22';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(px, y + 22);
+    ctx.lineTo(px, y + 2);
+    ctx.stroke();
+    ctx.fillStyle = '#ff8fb3';
+    ctx.beginPath();
+    ctx.arc(px, y - 2, 9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#3a1c07';
+  ctx.beginPath();
+  ctx.arc(x + 14, y + 62, 6, 0, Math.PI * 2);
+  ctx.arc(x + w - 14, y + 62, 6, 0, Math.PI * 2);
+  ctx.fill();
+  // Sign band: dark maroon across the body so the name reads on the stripes.
+  ctx.fillStyle = '#6d1a2d';
+  ctx.fillRect(x, y + 34, w, 18);
+  ctx.fillStyle = '#fff3d6';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('CANDY', x + w / 2, y + 47);
+  ctx.restore();
+}
+
+// A string of triangular pennants hanging from a short diagonal line.
+function drawPennants(ctx, x0, y0, x1, y1) {
+  ctx.save();
+  ctx.strokeStyle = '#2e1a08';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x1, y1);
+  ctx.stroke();
+  const n = 5;
+  for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) / n;
+    const px = x0 + (x1 - x0) * u;
+    const py = y0 + (y1 - y0) * u;
+    ctx.fillStyle = LIGHT_COLORS[(i + 2) % LIGHT_COLORS.length];
+    ctx.beginPath();
+    ctx.moveTo(px - 8, py + 2);
+    ctx.lineTo(px + 8, py + 2);
+    ctx.lineTo(px, py + 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#3a1c07';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Paint all the mid-table dressing, in one call, behind the ramps. The
+// candy cart sits at y 556, above the coaster ramp's crossing, so its CANDY
+// sign reads whole; the right swag and pennants ride above it too. The
+// middle swag rides at 688, clear of the BOOTH TOUR title at 704. Round 16
+// fills the lower mid-table too: a swag and a pennant string flank the
+// CAROUSEL on each side, so no stretch beside the spinner sits dark —
+// every swag stops short of the TICKET STARS, so no bulb ever covers a
+// star or its TICKET band.
+export function drawMidwayDressing(ctx, game, t) {
+  const jackpotLit = game.modes.jackpotLit;
+  drawSwag(ctx, 120, 600, 300, 640, 34, t, jackpotLit);
+  drawSwag(ctx, 664, 548, 844, 528, 26, t, jackpotLit);
+  drawSwag(ctx, 280, 688, 680, 688, 36, t, jackpotLit);
+  drawSwag(ctx, 120, 868, 258, 890, 24, t, jackpotLit);
+  drawSwag(ctx, 702, 890, 840, 868, 24, t, jackpotLit);
+  drawPennants(ctx, 185, 592, 268, 648);
+  drawPennants(ctx, 700, 516, 792, 486);
+  drawPennants(ctx, 120, 700, 240, 760);
+  drawPennants(ctx, 720, 760, 840, 700);
+  drawPennants(ctx, 300, 862, 420, 880);
+  drawPennants(ctx, 540, 880, 660, 862);
+  // Round 17: the right inlane gets the same low dressing the left inlane
+  // got from its JACKPOT insert — a pennant string low in the channel, so
+  // the mirror side of the slingshot triangle is not bare sawdust. No lamp,
+  // no label here: the JACKPOT lane is the left lane only.
+  drawPennants(ctx, 700, 1000, 800, 955);
+  drawSawdustClumps(ctx);
+  drawLightBeams(ctx, t);
+  drawPopcornCart(ctx, 58, 628);
+  drawCandyCart(ctx, 748, 556);
+}
+
+// Sawdust clumps: darker and lighter patches trampled into the mid-table,
+// so the sawdust reads as a floor the crowd has walked on, not a flat fill.
+function drawSawdustClumps(ctx) {
+  ctx.save();
+  const clumps = [
+    [220, 880, 46, 14, 'rgba(90, 50, 10, 0.20)'],
+    [700, 900, 58, 16, 'rgba(90, 50, 10, 0.20)'],
+    [360, 980, 40, 12, 'rgba(224, 170, 106, 0.18)'],
+    [620, 990, 44, 13, 'rgba(224, 170, 106, 0.18)'],
+    [480, 1060, 60, 15, 'rgba(90, 50, 10, 0.16)'],
+    [740, 1030, 42, 12, 'rgba(90, 50, 10, 0.16)'],
+    [180, 1040, 36, 11, 'rgba(90, 50, 10, 0.18)'],
+    [780, 1060, 38, 12, 'rgba(90, 50, 10, 0.18)'],
+    [480, 600, 52, 13, 'rgba(224, 170, 106, 0.14)'],
+    [240, 980, 44, 13, 'rgba(224, 170, 106, 0.16)'],
+    [720, 980, 44, 13, 'rgba(224, 170, 106, 0.16)'],
+    [340, 1010, 36, 11, 'rgba(90, 50, 10, 0.16)'],
+    [620, 1010, 36, 11, 'rgba(90, 50, 10, 0.16)'],
+  ];
+  for (const [x, y, rx, ry, c] of clumps) {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// Warm light beams spilling down from the midway lamps at the top corners,
+// over the dressing and under the features — the light the sawdust sits in.
+function drawLightBeams(ctx, t) {
+  ctx.save();
+  for (const [x0, x1] of [[120, 300], [840, 660]]) {
+    const g = ctx.createLinearGradient(x0, 560, x1, 1060);
+    g.addColorStop(0, 'rgba(255, 201, 60, 0.08)');
+    g.addColorStop(1, 'rgba(255, 201, 60, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x0 - 30, 560);
+    ctx.lineTo(x0 + 30, 560);
+    ctx.lineTo(x1 + 70, 1060);
+    ctx.lineTo(x1 - 70, 1060);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
