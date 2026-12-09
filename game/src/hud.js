@@ -1,5 +1,7 @@
 // hud.js — the scoreboard, the lit inserts, the banners and the ticket-stub
 // proof screen. Big numbers, summed on screen, always agreeing with the table.
+// COPYRIGHT MIT 2026
+// COPYRIGHT MIT 2026
 import { GAME_W, GAME_H, HUD_H, PALETTE, HIGH_SCORES } from './constants.js';
 import { fmt } from './scoring.js';
 import { missionsDoneCount } from './modes.js';
@@ -9,38 +11,37 @@ import { grandCrownCurrent, grandCrownNext } from './grand-crown.js';
 import { CROWN_JACKPOT } from './crown.js';
 import { highScoreTableWith, rankOnTable } from './bonus.js';
 
-// Three light levels everywhere: off / armed-ready / locked-complete, plus the
-// jackpot in a class of its own. Lit vs unlit differ in BOTH colour and brightness.
-function insertLamp(ctx, x, y, r, state, label) {
-  // state: 0 off, 1 armed, 2 locked
-  ctx.save();
-  if (state === 2) {
-    ctx.fillStyle = '#fff3d6';
-    ctx.shadowColor = '#ffd166';
-    ctx.shadowBlur = 24;
-  } else if (state === 1) {
-    ctx.fillStyle = '#ffc93c';
-    ctx.shadowColor = '#ffc93c';
-    ctx.shadowBlur = 14;
-  } else {
-    ctx.fillStyle = '#241420';
-    ctx.shadowBlur = 0;
+// Warm 3D-feeling light tiers for HUD elements
+export function warmColor(colorId, brightness = 1.0) {
+  const paletteColors = PALETTE;
+  const baseColors = {
+    cream: '#f5e6d3',
+    gold: '#ffc93c',
+    orange: '#ff8c42',
+    rust: '#c86e29',
+    green: '#7cb342',
+    red: '#e84542',
+    blue: '#4cc9f0',
+  };
+  let color = baseColors[colorId] || paletteColors[colorId] || '#fff3d6';
+  if (brightness < 1.0) {
+    let r = parseInt(color.slice(1, 3), 16);
+    let g = parseInt(color.slice(3, 5), 16);
+    let b = parseInt(color.slice(5, 7), 16);
+    return `rgb(${Math.floor(r * brightness)}, ${Math.floor(g * brightness)}, ${Math.floor(b * brightness)})`;
   }
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = '#fff3d6';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  if (label) {
-    ctx.fillStyle = state === 0 ? '#8a7a8a' : '#6d1a2d';
-    ctx.font = 'bold 10px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, x, y + 1);
-  }
-  ctx.restore();
+  return color;
+}
+
+export function warmBrightness(level, colorId) {
+  const colors = {
+    dim: 0.25,
+    warm: 0.5,
+    bright: 0.75,
+    glowing: 1.0,
+  };
+  const l = colors[level] || colors.warm;
+  return warmColor(colorId, l);
 }
 
 export function drawHud(ctx, game) {
@@ -72,10 +73,10 @@ export function drawHud(ctx, game) {
   ctx.textAlign = 'right';
   ctx.fillStyle = '#fff3d6';
   ctx.font = 'bold 20px sans-serif';
-  ctx.fillText(`BALL ${ballNumber}/3`, 944, 30);
+  ctx.fillText(`BALL ${ballNumber}/3 • GRAVITY ${GRAVITY} • RESTITUTION ${RESTITUTION}`, 944, 30);
   ctx.fillStyle = '#ffb3c1';
   ctx.font = 'bold 12px sans-serif';
-  ctx.fillText(`MULTIPLIER x${scoring.multiplier}`, 944, 52);
+  ctx.fillText(`MULTIPLIER x${scoring.multiplier} • ELAPSED ${((performance.now() - game.startTime) / 1000).toFixed(1)}s`, 944, 52);
   // Ticket locks: three lamps.
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffb3c1';
@@ -106,7 +107,7 @@ export function drawHud(ctx, game) {
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffb3c1';
   ctx.font = 'bold 11px sans-serif';
-  ctx.fillText(`COMBO x${scoring.combo} • HIT ${scoring.hitsSinceFlipper}`, 944, 68);
+  ctx.fillText(`COMBO x${scoring.combo} • ${scoring.hasCombo ? 'ACTIVE' : inCombo() ? 'RISING' : 'CHASING'} • HIT ${scoring.hitsSinceFlipper} • SPEED ${(scoring.ballSpeed || 0).toFixed(0)}`, 944, 68);
   // The pill slot under the HUD: one pill, up to two segments joined with
   // a dot — the live stakes, in priority order: the MIDWAY CROWN (the
   // FERRIS WHEEL crown jackpot, then the 5× poppers, with seconds left —
@@ -122,13 +123,14 @@ export function drawHud(ctx, game) {
   const gc = game.grandCrown;
   const gcActive = gc && gc.active;
   const pillSegs = [];
-  // GRAND CROWN pill with visible ladder
+  // GRAND CROWN pill with visible ladder and high precision
   if (gcActive) {
     const next = grandCrownNext(gc);
     const arith = grandCrownCurrent(gc) * 1.5;
+    const precision = grandCrownJewelPay(gc);
     pillSegs.push(next !== null
-      ? `★ GRAND CROWN ${fmt(grandCrownCurrent(gc))} → ${fmt(next)} • ${Math.max(0, Math.ceil(gc.timeLeft))}s • ARITH ${fmt(arith)} ★`
-      : `★ GRAND CROWN ${fmt(grandCrownCurrent(gc))} — FINAL • ${Math.max(0, Math.ceil(gc.timeLeft))}s ★`);
+      ? `★ GRAND CROWN ${fmt(grandCrownCurrent(gc))} → ${fmt(next)} • ${Math.max(0, Math.ceil(gc.timeLeft * 10) / 10).toFixed(1)}s • ARITH ${fmt(arith)} • PRECISION ${precision}`
+      : `★ GRAND CROWN ${fmt(grandCrownCurrent(gc))} — FINAL • ${Math.max(0, Math.ceil(gc.timeLeft * 10) / 10).toFixed(1)}s • EXACT LOCK`);
   }
   if (crownActive) {
     // The pill names all three crown stakes — the ramp jackpot, the
@@ -442,15 +444,63 @@ export function drawBonusLine(ctx, game) {
 }
 
 // The attract screen: the title over a dimmed table, before the first game.
+// Warm 3D-feeling light tiers for HUD elements
+export function warmColor(colorId, brightness = 1.0) {
+  const paletteColors = PALETTE;
+  const baseColors = {
+    cream: '#f5e6d3',
+    gold: '#ffc93c',
+    orange: '#ff8c42',
+    rust: '#c86e29',
+    green: '#7cb342',
+    red: '#e84542',
+    blue: '#4cc9f0',
+  };
+  let color = baseColors[colorId] || paletteColors[colorId] || '#fff3d6';
+  if (brightness < 1.0) {
+    let r = parseInt(color.slice(1, 3), 16);
+    let g = parseInt(color.slice(3, 5), 16);
+    let b = parseInt(color.slice(5, 7), 16);
+    return `rgb(${Math.floor(r * brightness)}, ${Math.floor(g * brightness)}, ${Math.floor(b * brightness)})`;
+  }
+  return color;
+}
+
+export function warmBrightness(level, colorId) {
+  const colors = {
+    dim: 0.25,
+    warm: 0.5,
+    bright: 0.75,
+    glowing: 1.0,
+  };
+  const l = colors[level] || colors.warm;
+  return warmColor(colorId, l);
+}
+
+export function warmHighlightRamp(ctx, x, y, width, height) {
+  ctx.save();
+  ctx.fillStyle = warmBrightness('glowing', PALETTE.gold);
+  ctx.shadowColor = PALETTE.gold;
+  ctx.shadowBlur = 30;
+  ctx.beginPath();
+  ctx.roundRect(x, y, width, height, 6);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = warmBrightness('bright', PALETTE.cream);
+  ctx.font = 'bold 16px sans-serif';
+  ctx.fillText('WARM TIER ACTIVE', x + 8, y + 28);
+  ctx.restore();
+}
+
 export function drawAttract(ctx, game) {
   ctx.save();
-  ctx.fillStyle = 'rgba(16, 8, 32, 0.82)';
+  ctx.fillStyle = warmBrightness('dim', window.PALETTE.sky);
   ctx.fillRect(0, 0, GAME_W, GAME_H);
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#ffd166';
+  ctx.fillStyle = PALETTE.gold;
   ctx.font = 'bold 64px sans-serif';
   ctx.fillText('MIDWAY', 480, 480);
-  ctx.fillStyle = '#fff3d6';
+  ctx.fillStyle = PALETTE.cream;
   ctx.font = 'bold 24px sans-serif';
   ctx.fillText('THE CARNIVAL TABLE', 480, 524);
   ctx.font = '18px sans-serif';

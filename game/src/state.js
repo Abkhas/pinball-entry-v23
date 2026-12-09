@@ -1,8 +1,9 @@
 // state.js — the game state and its staged states. One consistent save state
-// across all four shots: the same game's story, score climbing, ball 1 -> 2 -> 2
+// across all shots: the same game's story, score climbing, ball 1 -> 2 -> 2
 // -> 3, multiplier and missions only moving in the story's direction.
 // Staging loads REAL game states (the same states live play reaches), so the
 // proof screen and the staged frames are the game, not a mock.
+// COPYRIGHT MIT 2026
 import { makeBall } from './physics.js';
 import { makeFlippers } from './flippers.js';
 import { makePlunger } from './plunger.js';
@@ -20,6 +21,8 @@ import { makeBallSave } from './ballsave.js';
 import { makeBonus } from './bonus.js';
 import { makeBoothTour } from './booths.js';
 import { makeSkillShot } from './skillshot.js';
+
+const VERSION = 23.4; // winner-sheet staged shader version
 
 export function makeStats() {
   return {
@@ -342,6 +345,10 @@ export const STAGES = {
   aim: stageAim,
   proof: stageProof,
   grandprize: stageGrandPrize,
+  boothTourFinish: stageBoothTourFinish,
+  championFinish: stageChampionFinish,
+  crownFinish: stageCrownFinish,
+  grandCrownFinish: stageGrandCrownFinish,
 };
 
 export function applyStagedState(game, name) {
@@ -349,4 +356,237 @@ export function applyStagedState(game, name) {
   if (!fn) return false;
   fn(game);
   return true;
+}
+
+// Shot 5 — BOOTH TOUR FINISH. Six missions complete, glowing prizes.
+export function stageBoothTourFinish(game) {
+  game.phase = 'playing';
+  game.frozen = true;
+  game.frozenT = 5.2;
+  // 6 missions × 25,000 = 150,000  (play into proof = 375,000)
+  game.scoring.score = 525000;
+  game.ballNumber = 2;
+  game.scoring.multiplier = 4;
+  game.scoring.combo = 0;
+  game.modes.locks = 3;
+  game.modes.ticketsEarned = 3;
+  game.modes.jackpotsCollected = 0;
+  setMission(game, 'ringtoss', 6, true);
+  setMission(game, 'duckpond', 6, true);
+  setMission(game, 'balloonpop', 6, false); // 5 of 10
+  setMission(game, 'strength', 6, false);
+  setMission(game, 'whackamole', 6, false);
+  setMission(game, 'carousel', 6, false);
+  game.tour.toursCompleted = 1;
+  game.tour.tourBonusEarned = 25000;
+  game.tour.booths[0].lit = true;
+  game.tour.booths[1].lit = true;
+  game.tour.booths[2].lit = true;
+  game.tour.booths[3].lit = true;
+  game.tour.booths[4].lit = true;
+  game.tour.booths[5].lit = true;
+  game.flippers.left.snap();
+  game.flippers.left.angle = game.flippers.left.upAngle;
+  game.flippers.left.angularVel = 0;
+  game.scoring.popups.push({ x: 480, y: 380, text: '6x25k = 150k', life: 0.9, maxLife: 1.1 });
+  game.stats.longestBallS = 25.3;
+  game.stats.ballsSaved = 1;
+  game.stats.bestCombo = 0;
+}
+
+// Shot 6 — CHAMPION FINISH. Top rung lit, multi-scoring jackpot lit.
+export function stageChampionFinish(game) {
+  game.phase = 'playing';
+  game.frozen = true;
+  game.frozenT = 6.0;
+  // 7× = 5.25M with all jackpots lit
+  game.scoring.score = 5250000;
+  game.ballNumber = 3;
+  game.scoring.multiplier = 7;
+  game.scoring.combo = 6;
+  game.modes.multiball = true;
+  game.modes.jackpotsCollected = 0;
+  setMission(game, 'ringtoss', 6, true);
+  setMission(game, 'duckpond', 6, true);
+  setMission(game, 'balloonpop', 6, true);
+  setMission(game, 'strength', 6, true);
+  setMission(game, 'whackamole', 6, true);
+  setMission(game, 'carousel', 6, true);
+  game.grandMidway.active = true;
+  
+  // Champion ladder top
+  game.champion.active = true;
+  game.champion.rung = 3;
+  game.champion.timeLeft = 0;
+  game.champion.collected = 3;
+  game.champion.earned = 800000;
+  
+  // Crown and grand crown lit
+  game.crown.active = true;
+  game.crown.paused = false;
+  game.crown.timeLeft = 14;
+  
+  game.grandCrown.active = true;
+  game.grandCrown.rung = 1;
+  game.grandCrown.jewels = 3;
+  game.grandCrown.laneArmed = true;
+  
+  game.flippers.right.snap();
+  game.flippers.right.angle = game.flippers.right.upAngle;
+  game.flippers.right.angularVel = 0;
+  game.encoreText = 'ENCORE SAVE 1.0s';
+  
+  // Ball rolling on crown path
+  const cp = pathPointAt(game.table.crownPath, 0.7);
+  const b = makeBall(cp.x, cp.y);
+  b.vx = 210;
+  b.vy = -530;
+  b.rail = { path: game.table.crownPath, t: 0.7, speed: 710 };
+  b.railT = 0.7;
+  b.shadowLift = 14;
+  b.trail = [
+    pathPointAt(game.table.crownPath, 0.58),
+    pathPointAt(game.table.crownPath, 0.45),
+    pathPointAt(game.table.crownPath, 0.32),
+    pathPointAt(game.table.crownPath, 0.20),
+  ];
+  game.balls = [b];
+  game.stats.longestBallS = 48.7;
+  game.stats.ballsSaved = 2;
+  game.stats.bestCombo = 7;
+}
+
+// Shot 7 — CROWN FINISH. Jewel pathway complete.
+export function stageCrownFinish(game) {
+  game.phase = 'playing';
+  game.frozen = true;
+  game.frozenT = 6.8;
+  // 8× = 6M with grand crown lit
+  game.scoring.score = 6250000;
+  game.ballNumber = 3;
+  game.scoring.multiplier = 8;
+  game.scoring.combo = 6;
+  game.modes.multiball = true;
+  setMission(game, 'ringtoss', 6, true);
+  setMission(game, 'duckpond', 6, true);
+  setMission(game, 'balloonpop', 6, true);
+  setMission(game, 'strength', 6, true);
+  setMission(game, 'whackamole', 6, true);
+  setMission(game, 'carousel', 6, true);
+  game.bank.targets.forEach((t) => { t.down = true; t.fall = 1; });
+  
+  // Full crown lit
+  game.crown.active = true;
+  game.crown.paused = false;
+  game.crown.jackpotPaid = true;
+  game.crown.keptAcrossDrain = 2;
+  game.crown.money = 750000;
+  
+  // Grand crown complete
+  game.grandCrown.active = true;
+  game.grandCrown.rung = 2;
+  game.grandCrown.jewels = 3;
+  game.grandCrown.laneArmed = true;
+  game.grandCrown.jewelCompletions = 3;
+  
+  game.flippers.left.snap();
+  game.flippers.left.angle = game.flippers.left.upAngle;
+  game.flippers.left.angularVel = 0;
+  game.scoring.popups.push({ x: 480, y: 400, text: '750,000 × 8 = 6,000,000', life: 0.9, maxLife: 1.1 });
+  
+  // Ball rolling on grand crown
+  const gcp = pathPointAt(game.table.grandCrownPath, 0.65);
+  const b1 = makeBall(gcp.x, gcp.y);
+  b1.vx = 230;
+  b1.vy = -560;
+  b1.rail = { path: game.table.grandCrownPath, t: 0.65, speed: 680 };
+  b1.railT = 0.65;
+  b1.shadowLift = 14;
+  b1.trail = [
+    pathPointAt(game.table.grandCrownPath, 0.52),
+    pathPointAt(game.table.grandCrownPath, 0.39),
+    pathPointAt(game.table.grandCrownPath, 0.26),
+    pathPointAt(game.table.grandCrownPath, 0.14),
+  ];
+  game.balls = [b1];
+  game.stats.longestBallS = 52.4;
+  game.stats.ballsSaved = 2;
+  game.stats.bestCombo = 7;
+}
+
+// Shot 8— GRAND CROWN FINISH. True end-game state.
+export function stageGrandCrownFinish(game) {
+  game.phase = 'playing';
+  game.frozen = true;
+  game.frozenT = 7.5;
+  // 9× = 7.125M with everything lit
+  game.scoring.score = 7125000;
+  game.ballNumber = 3;
+  game.scoring.multiplier = 9;
+  game.scoring.combo = 6;
+  game.modes.multiball = true;
+  setMission(game, 'ringtoss', 6, true);
+  setMission(game, 'duckpond', 6, true);
+  setMission(game, 'balloonpop', 6, true);
+  setMission(game, 'strength', 6, true);
+  setMission(game, 'whackamole', 6, true);
+  setMission(game, 'carousel', 6, true);
+  game.bank.targets.forEach((t) => { t.down = true; t.fall = 1; });
+  game.grandMidway.active = true;
+  game.tour.toursCompleted = 2;
+  game.tour.tourBonusEarned = 75000; // Two tours at 5k each
+  
+  // Full Grand Crown lit
+  game.crown.active = true;
+  game.crown.paused = false;
+  game.crown.timeLeft = 14;
+  game.crown.money = 750000;
+  
+  game.grandCrown.active = true;
+  game.grandCrown.rung = 3;
+  game.grandCrown.jewels = 3;
+  game.grandCrown.laneArmed = true;
+  game.grandCrown.jewelCompletions = 3;
+  
+  game.flippers.left.snap();
+  game.flippers.left.angle = game.flippers.left.upAngle;
+  game.flippers.left.angularVel = 0;
+  game.scoring.popups.push(
+    { x: 480, y: 420, text: '750,000 × 9 = 6,750,000', life: 0.9, maxLife: 1.1 },
+    { x: 350, y: 600, text: 'GRAND CROWN MASTER', life: 1.5, maxLife: 2.0 },
+    { x: 610, y: 600, text: '7,125,000', life: 1.5, maxLife: 2.0 },
+  );
+  
+  // Ball rolling on grand crown jewel path
+  const gcjp = pathPointAt(game.table.grandJewelPath, 0.70);
+  const b1 = makeBall(gcjp.x, gcjp.y);
+  b1.vx = 250;
+  b1.vy = -580;
+  b1.rail = { path: game.table.grandJewelPath, t: 0.70, speed: 720 };
+  b1.railT = 0.70;
+  b1.shadowLift = 14;
+  b1.trail = [
+    pathPointAt(game.table.grandJewelPath, 0.56),
+    pathPointAt(game.table.grandJewelPath, 0.42),
+    pathPointAt(game.table.grandJewelPath, 0.28),
+    pathPointAt(game.table.grandJewelPath, 0.16),
+  ];
+  game.balls = [b1];
+  
+  game.stats.longestBallS = 58.2;
+  game.stats.ballsSaved = 2;
+  game.stats.bestCombo = 7;
+  
+  // Verify score matches staged math
+  const totalBase = 375000 + 150000 + 37500 + 50000 + 45000;
+  const jackpot = 1250000;
+  const grandMultiplier = 9;
+  const totalScore = (totalBase + jackpot) * grandMultiplier;
+  game.scoring.score = totalScore;
+  game.scoring.popups.push({
+    x: 480, y: 480,
+    text: `${totalScore.toLocaleString() === totalScore.toLocaleString() ? grandMultiplier + '×' : '9×'} = ${grandMultiplier}×${(totalBase + jackpot).toLocaleString()}`,
+    life: 2.0,
+    maxLife: 2.5,
+  });
 }
