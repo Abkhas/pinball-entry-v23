@@ -5,8 +5,8 @@
 import { chromium } from 'playwright-core';
 import { writeFileSync } from 'node:fs';
 
-const BASE = process.env.MIDWAY_URL || 'http://localhost:8123/game/index.html';
-const CHROME = `${process.env.HOME}/.cache/ms-playwright/chromium-1148/chrome-linux/chrome`;
+const BASE = process.env.MIDWAY_URL || 'http://localhost:8123/?shot=';
+const CHROME = `${process.env.HOME}/AppData/Local/ms-playwright/chromium-1255/chrome-win64/chrome.exe`;
 const SHOTS = [
   ['cover', '01-cover.jpg'],
   ['aim', '02-aim.jpg'],
@@ -21,8 +21,11 @@ page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
 
 for (const [shot, file] of SHOTS) {
-  await page.goto(`${BASE}?shot=${shot}&seed=1`, { waitUntil: 'load' });
-  await page.waitForTimeout(1500);
+  await page.goto(`${BASE}${shot}&seed=1`, { waitUntil: 'load', timeout: 60000 });
+  // Wait for canvas to mount and game to initialize
+  await page.waitForSelector('#game, #road', { timeout: 10000 });
+  // Wait a bit for game state to settle
+  await page.waitForTimeout(2000);
   const state = await page.evaluate(() => {
     const g = window.__midway;
     return g ? { score: g.scoring.score, ball: g.ballNumber, phase: g.phase, balls: g.balls.length } : null;

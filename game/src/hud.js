@@ -445,37 +445,6 @@ export function drawBonusLine(ctx, game) {
 
 // The attract screen: the title over a dimmed table, before the first game.
 // Warm 3D-feeling light tiers for HUD elements
-export function warmColor(colorId, brightness = 1.0) {
-  const paletteColors = PALETTE;
-  const baseColors = {
-    cream: '#f5e6d3',
-    gold: '#ffc93c',
-    orange: '#ff8c42',
-    rust: '#c86e29',
-    green: '#7cb342',
-    red: '#e84542',
-    blue: '#4cc9f0',
-  };
-  let color = baseColors[colorId] || paletteColors[colorId] || '#fff3d6';
-  if (brightness < 1.0) {
-    let r = parseInt(color.slice(1, 3), 16);
-    let g = parseInt(color.slice(3, 5), 16);
-    let b = parseInt(color.slice(5, 7), 16);
-    return `rgb(${Math.floor(r * brightness)}, ${Math.floor(g * brightness)}, ${Math.floor(b * brightness)})`;
-  }
-  return color;
-}
-
-export function warmBrightness(level, colorId) {
-  const colors = {
-    dim: 0.25,
-    warm: 0.5,
-    bright: 0.75,
-    glowing: 1.0,
-  };
-  const l = colors[level] || colors.warm;
-  return warmColor(colorId, l);
-}
 
 export function warmHighlightRamp(ctx, x, y, width, height) {
   ctx.save();

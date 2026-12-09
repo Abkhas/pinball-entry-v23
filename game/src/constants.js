@@ -54,12 +54,51 @@ export const BANK_TARGETS = 3;
 export const CROWN_JEWELS = 3;
 export const GRAND_CROWN_JEWELS = 3;
 
-// Mission scoring constants
-export const MISSION_PRIZE_PER_DONE = 25000;
-export const MISSION_FULL_PRIZE = 150000;
-export const TOUR_BASE_BONUS = 25000;
-export const TOUR_PER_MIDWAY_PASS = 30000;
-export const TOUR_CHAMPION_PASS = 50000;
+// Mission definitions (six carnival games)
+export const MISSIONS = [
+  {
+    id: 'RING_TOSSES',
+    name: 'RING TOSSES',
+    desc: 'Toss 6 rings into 3 rings',
+    complete: 'Toss rings into moving pegs',
+    target: 6,
+  },
+  {
+    id: 'DUCK_PONDS',
+    name: 'DUCK PONDS',
+    desc: 'Chase 3 ducks across the springboard',
+    complete: 'Twist and throw targeted ducks',
+    target: 3,
+  },
+  {
+    id: 'BALLOON_POPPING',
+    name: 'BALLOON POPPING',
+    desc: 'Pop 10 balloons across 3 boards',
+    complete: 'Smash targets lead to constellations',
+    target: 10,
+  },
+  {
+    id: 'STRENGTH_TURNS',
+    name: 'STRENGTH',
+    desc: 'Swing 8 strength turns (grater), 2 x-swings per turn',
+    complete: 'Ring drills for belty people',
+    target: 8,
+  },
+  {
+    id: 'WHACK_A_MOLE',
+    name: 'WHACK-A-MOLE',
+    desc: 'Hit 6 moles on 3 boards',
+    complete: 'Thwack angry moles pinned down',
+    target: 6,
+  },
+  {
+    id: 'LADDER_SHOTS',
+    name: 'LADDER',
+    desc: 'Bump 3 ladder boards, hit 2 fire, hit 1 phoenix',
+    complete: 'Shots light fire and phoenix',
+    target: 3,
+  },
+];
 
 // Booth targets
 export const RING_TOSSES_NEEDED = 6;
@@ -73,7 +112,14 @@ export const LADDER_SHOTS_NEEDED = 3;
 export const LADDER_FIRE_SHOTS = 2;
 export const LADDER_PHOENIX_SHOTS = 1;
 
-// Champion ladder steps and earned values
+// Mission scoring constants
+export const MISSION_PRIZE_PER_DONE = 25000;
+export const MISSION_FULL_PRIZE = 150000;
+export const TOUR_BASE_BONUS = 25000;
+export const TOUR_PER_MIDWAY_PASS = 30000;
+export const TOUR_CHAMPION_PASS = 50000;
+
+// Mission definitions (six carnival games)
 export const CHAMPION_RUNG_FLOOR = 0;
 export const CHAMPION_RUNG_MIDDLE = 1;
 export const CHAMPION_RUNG_HIGH = 2;
