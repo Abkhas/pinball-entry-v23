@@ -203,6 +203,58 @@ export const PALETTE = {
   neonGold: '#ffcc00',
 };
 
+// Mission configuration constants
+export const MISSION_CONFIG = {
+  RING_TOSSES: {
+    id: 'RING_TOSSES',
+    name: 'RING TOSSES',
+    desc: 'Toss rings into pegs',
+    icon: '⭕',
+    targets: 3,
+    required: 6,
+  },
+  DUCK_PONDS: {
+    id: 'DUCK_PONDS',
+    name: 'DUCK PONDS',
+    desc: 'Target ducks on springboard',
+    icon: '🦆',
+    targets: 3,
+    required: 3,
+  },
+  BALLOON_POPPING: {
+    id: 'BALLOON_POPPING',
+    name: 'BALLOON POPPING',
+    desc: 'Pop balloons across boards',
+    icon: '🎈',
+    targets: 3,
+    required: 10,
+  },
+  STRENGTH: {
+    id: 'STRENGTH',
+    name: 'STRENGTH',
+    desc: 'Ring strength drills',
+    icon: '💪',
+    targets: 2,
+    required: 8,
+  },
+  WHACK_A_MOLE: {
+    id: 'WHACK_A_MOLE',
+    name: 'WHACK-A-MOLE',
+    desc: 'Hit moles on boards',
+    icon: '🐹',
+    targets: 3,
+    required: 6,
+  },
+  LADDER: {
+    id: 'LADDER',
+    name: 'LADDER',
+    desc: 'Climb ladder boards',
+    icon: '📏',
+    targets: 3,
+    required: 3,
+  },
+};
+
 // High-score table
 export const HIGH_SCORES = [
   { name: 'ZOE', score: 1600000 },
