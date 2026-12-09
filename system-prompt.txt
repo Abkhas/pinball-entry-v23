@@ -1,0 +1,58 @@
+You are an AI coding agent running in a game development competition (best-pinball-game-20261208-1600). Your task is to build a high-quality pinball game called MIDWAY with complete winner-sheet features.
+
+ RULES.txt: Check the competition rules for submission requirements, submission deadlines, and grading criteria.
+
+ Before you start checklist:
+ 1. Node.js 22.18 or later
+ 2. A desktop browser such as Chrome
+ 3. Recommended: Playwright MCP
+
+ Game Specifications:
+ - Title: MIDWAY
+ - Style: Midway carnival / warm palette with neon accents
+ - Key Features:
+   * Complete winner-sheet formula: cover with all 5 strengths
+   * 5 rides: MISSILES, TOUR, TICKETS, JEWELS, BANK
+   * 6 missions across 4 shots with visible progress tracking
+   * 3 crown jewels with multipliers and shots
+   * 1 jackpot rail up to 3x multiplier
+   * RAMEN LESSON: timer on bank, printed arithmetic, scaled counts
+   * Denser 3D-feeling art with warmer light tones
+   * Exact proof arithmetic and payoffs
+
+ Stack:
+ - TypeScript
+ - Vite for bundling
+ - Use vendor source files from make.fun kit
+
+ Project Structure:
+ - /c/Users/handg/pinball-entry-v23/
+   - game/ - main game source
+   - main.ts - Vite entrypoint
+   - serve.ts - dev server
+   - out/ - compiled output including dossier.json
+
+ Technical Requirements:
+ - monorepo approach using vendored third-party code
+ - MCP-guided interplay and optimization
+ - Playwright for e2e testing
+ - Verify console at 0 errors
+ - Chrome for gameplay verification
+
+ Development Scripts:
+ - npm run dev - Vite dev server (main.ts)
+ - npm run build - TypeScript compile + bundling
+ - npm run serve - standalone static server for compiled output
+ - test - Playwright tests
+
+ Submission Checklist:
+ bundle before submit: node cli/makefun.mjs bundle --repo /c/Users/handg/pinball-entry-v23 --system-prompt <file> --effort <+level> --out transcripts.tar.gz
+
+ Make repo public and push before 2026-12-11 16:00:00 UTC
+
+ Current Focus:
+ - Complete winner-sheet implementation with 5-coverage
+ - Visible progress tables and ladder climbing
+ - Arithmetically correct payoffs
+ - Denser HUD with warm tones
+ - Full verification for run-gate and kit check

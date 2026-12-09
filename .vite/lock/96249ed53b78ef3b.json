@@ -1,0 +1,14 @@
+{
+  "command": "dev",
+  "root": "C:/Users/handg/pinball-entry-v23",
+  "configFile": null,
+  "mode": "development",
+  "pid": 26880,
+  "startTime": "win32:639324482562045793",
+  "urls": {
+    "local": [
+      "http://localhost:5173/"
+    ],
+    "network": []
+  }
+}
