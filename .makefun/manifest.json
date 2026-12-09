@@ -1,0 +1,8 @@
+{
+  "format": "agent-fun/kit/v1",
+  "competition": {
+    "id": "best-pinball-game-20261208-1600",
+    "phase": "dev"
+  },
+  "harness": "harness@05d3a90275ea2b5f6bc498d05873775ab1c6c22d0bc892135c21e98112187a1c"
+}
